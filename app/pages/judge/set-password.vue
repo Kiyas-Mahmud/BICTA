@@ -2,10 +2,13 @@
 // Own small form rather than reusing PortalSetPasswordForm: that component
 // hardcodes a redirect to /portal on success. Reuses the generic shell/input
 // components (PortalAuthCard, PortalPasswordInput) which aren't participant-specific.
+// ?reset=1 is the "Forgot password?" email rather than an invite: same form,
+// different token, so it posts to the reset endpoint.
 definePageMeta({ layout: 'judge', middleware: 'judge' })
 
 const route = useRoute()
 const token = computed(() => String(route.query.token ?? ''))
+const isReset = computed(() => route.query.reset === '1')
 const { fetch: refreshSession } = useUserSession()
 
 const password = ref('')
@@ -25,7 +28,7 @@ async function submit() {
   }
   loading.value = true
   try {
-    await $fetch('/api/judge/set-password', { method: 'POST', body: { token: token.value, password: password.value } })
+    await $fetch(isReset.value ? '/api/judge/reset' : '/api/judge/set-password', { method: 'POST', body: { token: token.value, password: password.value } })
     await refreshSession()
     await navigateTo('/judge')
   } catch (e: any) {
@@ -39,7 +42,10 @@ useSeoMeta({ title: 'Set your password', robots: 'noindex' })
 </script>
 
 <template>
-  <PortalAuthCard title="Welcome to BICTA" subtitle="Set a password to access the judge portal.">
+  <PortalAuthCard
+    :title="isReset ? 'Reset your password' : 'Welcome to BICTA'"
+    :subtitle="isReset ? 'Choose a new password for the judge portal.' : 'Set a password to access the judge portal.'"
+  >
     <div v-if="!token" class="text-center text-sm text-ink-soft">
       This link is missing its token. Please use the button from your email.
     </div>

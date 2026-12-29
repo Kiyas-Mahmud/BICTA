@@ -224,10 +224,15 @@ export async function leaderConfirmationEmail(opts: { name: string; teamName: st
   }
 }
 
-// `staff` picks the page the link opens: console accounts and participants set
-// their password through different endpoints.
-export function resetEmail(opts: { name: string; resetToken: string; staff?: boolean }) {
-  const link = siteUrl(opts.staff ? `/staff/set-password?reset=1&token=${opts.resetToken}` : `/portal/reset?token=${opts.resetToken}`)
+// `kind` picks the page the link opens: each account type sets its password
+// through its own endpoint.
+const RESET_PATH = {
+  staff: '/staff/set-password?reset=1&token=',
+  judge: '/judge/set-password?reset=1&token=',
+  participant: '/portal/reset?token=',
+}
+export function resetEmail(opts: { name: string; resetToken: string; kind?: keyof typeof RESET_PATH }) {
+  const link = siteUrl(`${RESET_PATH[opts.kind ?? 'participant']}${opts.resetToken}`)
   return {
     subject: 'Reset your BICTA password',
     html: shell({

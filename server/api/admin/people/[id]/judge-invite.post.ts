@@ -8,9 +8,8 @@ import { recordAudit } from '../../../../utils/audit'
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // matches participant invite window
 
 // Creates or resends a judge portal login for a `people` row (role='judge').
-// Resending an already-invited account regenerates its token in place — this
-// doubles as the only "reset" mechanism for a small, admin-curated judge pool
-// (no self-service forgot-password in v1).
+// Resending an already-invited account regenerates its token in place. Active
+// judges reset their own password through "Forgot password?" on /login.
 export default defineEventHandler(async (event) => {
   const actor = await requireAdmin(event)
   const personId = idParam.parse(getRouterParam(event, 'id'))
@@ -26,7 +25,7 @@ export default defineEventHandler(async (event) => {
   if (existing?.status === 'active') {
     throw createError({
       statusCode: 400,
-      statusMessage: 'This judge already has an active account. There is no self-service password reset yet.',
+      statusMessage: 'This judge already has an active account. They can use "Forgot password?" on the sign-in page.',
     })
   }
 
