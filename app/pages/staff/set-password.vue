@@ -1,10 +1,14 @@
 <script setup lang="ts">
-// Accepting a staff invitation. No layout chrome and no auth middleware: the
-// invitee has no session yet, and the emailed token is the only credential.
+// Accepting a staff invitation, or (?reset=1) finishing an admin password reset.
+// No layout chrome and no auth middleware: the person has no session yet, and
+// the emailed token is the only credential. `reset` only changes the wording and
+// the client-side length hint; the server decides from the account itself.
 definePageMeta({ layout: false })
 
 const route = useRoute()
 const token = computed(() => String(route.query.token ?? ''))
+const isReset = computed(() => route.query.reset === '1')
+const minLength = computed(() => (isReset.value ? 12 : 8))
 
 const password = ref('')
 const confirm = ref('')
@@ -14,8 +18,8 @@ const error = ref('')
 
 async function submit() {
   error.value = ''
-  if (password.value.length < 8) {
-    error.value = 'Choose a password of at least 8 characters.'
+  if (password.value.length < minLength.value) {
+    error.value = `Choose a password of at least ${minLength.value} characters.`
     return
   }
   if (password.value !== confirm.value) {
@@ -48,13 +52,13 @@ useSeoMeta({ title: 'Set your password', robots: 'noindex' })
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-soft">
           <Icon name="lucide:shield-check" class="text-lg" />
         </span>
-        <h1 class="mt-4 text-2xl font-extrabold tracking-[-0.02em] text-ink">Set your password</h1>
-        <p class="mt-1.5 text-sm text-ink-soft">Activate your BICTA staff account.</p>
+        <h1 class="mt-4 text-2xl font-extrabold tracking-[-0.02em] text-ink">{{ isReset ? 'Reset your password' : 'Set your password' }}</h1>
+        <p class="mt-1.5 text-sm text-ink-soft">{{ isReset ? 'Choose a new password for your BICTA admin account.' : 'Activate your BICTA staff account.' }}</p>
       </div>
 
       <div class="surface p-6 sm:p-7">
         <p v-if="!token" class="form-error" role="alert">
-          This link is missing its token. Open the button in your invitation email instead.
+          This link is missing its token. Open the button in your email instead.
         </p>
 
         <form v-else class="space-y-4" @submit.prevent="submit">
@@ -69,7 +73,7 @@ useSeoMeta({ title: 'Set your password', robots: 'noindex' })
                 required
                 autocomplete="new-password"
                 class="input !pl-9 !pr-11"
-                placeholder="At least 8 characters"
+                :placeholder="`At least ${minLength} characters`"
               />
               <button
                 type="button"
@@ -98,7 +102,7 @@ useSeoMeta({ title: 'Set your password', robots: 'noindex' })
 
           <button type="submit" class="btn-primary w-full" :disabled="saving">
             <Icon v-if="saving" name="lucide:loader-2" class="animate-spin" />
-            {{ saving ? 'Activating…' : 'Activate my account' }}
+            {{ isReset ? (saving ? 'Saving…' : 'Save new password') : saving ? 'Activating…' : 'Activate my account' }}
           </button>
         </form>
       </div>

@@ -224,8 +224,10 @@ export async function leaderConfirmationEmail(opts: { name: string; teamName: st
   }
 }
 
-export function resetEmail(opts: { name: string; resetToken: string }) {
-  const link = siteUrl(`/portal/reset?token=${opts.resetToken}`)
+// `staff` picks the page the link opens: console accounts and participants set
+// their password through different endpoints.
+export function resetEmail(opts: { name: string; resetToken: string; staff?: boolean }) {
+  const link = siteUrl(opts.staff ? `/staff/set-password?reset=1&token=${opts.resetToken}` : `/portal/reset?token=${opts.resetToken}`)
   return {
     subject: 'Reset your BICTA password',
     html: shell({

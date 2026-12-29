@@ -2,6 +2,12 @@
 
 export const STAFF_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
+// Self-service password reset, main admins only. Shares the invite_token columns: an invite is
+// only ever pending on an 'invited' account and a reset on an 'active' one, so
+// the account's status says which of the two a token is.
+export const STAFF_RESET_TTL_MS = 60 * 60 * 1000 // 1 hour
+export const STAFF_RESET_MIN_PASSWORD = 12 // same floor as /admin/account
+
 /**
  * May this account sign in right now?
  *
